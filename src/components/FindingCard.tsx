@@ -3,6 +3,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  Copy,
   FileCode2,
   KeyRound,
   ShieldAlert,
@@ -34,6 +35,7 @@ export function FindingCard({
   onToggleFixed,
 }: FindingCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [copiedCommand, setCopiedCommand] = useState(false);
 
   const severityLabel =
     finding.severity === "critical"
@@ -46,7 +48,19 @@ export function FindingCard({
     ? "safe"
     : finding.severity === "critical"
       ? "leak"
-      : "warning";
+      : finding.severity === "high"
+        ? "warning"
+        : "neutral";
+
+  const handleCopyCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(finding.copyFixCommand);
+      setCopiedCommand(true);
+      setTimeout(() => setCopiedCommand(false), 1800);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts
+    }
+  };
 
   return (
     <motion.article
@@ -56,20 +70,19 @@ export function FindingCard({
       exit={{ opacity: 0, y: -6 }}
       transition={{
         duration: 0.2,
-        delay: Math.min(index * 0.03, 0.18),
+        delay: Math.min(index * 0.025, 0.16),
         ease: "easeOut",
       }}
       className={cn(
-        "relative overflow-hidden rounded-xl border bg-[#16263C] transition-colors duration-250",
-        isFixed ? "border-[#3DDC97]/45" : "border-[#FF6B6B]/40",
+        "relative overflow-hidden rounded-xl border bg-[var(--lc-surface)] transition-colors duration-250",
+        isFixed ? "border-[var(--lc-safe)]/45" : "border-[var(--lc-leak)]/40",
       )}
     >
-      {/* Left status rail transitions smoothly from red to green */}
       <div
         aria-hidden="true"
         className={cn(
           "absolute inset-y-0 left-0 w-[3px] transition-colors duration-250",
-          isFixed ? "bg-[#3DDC97]" : "bg-[#FF6B6B]",
+          isFixed ? "bg-[var(--lc-safe)]" : "bg-[var(--lc-leak)]",
         )}
       />
 
@@ -77,7 +90,7 @@ export function FindingCard({
         <div className="p-4 sm:p-5 pl-5 sm:pl-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge variant={statusBadgeVariant}>
                   <AnimatePresence mode="wait" initial={false}>
                     {isFixed ? (
@@ -112,23 +125,27 @@ export function FindingCard({
                   </AnimatePresence>
                 </Badge>
 
-                <h3 className="font-display text-base sm:text-lg font-semibold text-[#EEF4FA]">
+                <Badge variant="neutral">
+                  {finding.confidence === "high" ? "High confidence" : "Medium confidence"}
+                </Badge>
+
+                <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--lc-ink)]">
                   {finding.ruleName}
                 </h3>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#A6BAD0]">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--lc-muted)]">
                 <FileCode2
                   className={cn(
                     "h-3.5 w-3.5 shrink-0 transition-colors duration-250",
-                    isFixed ? "text-[#3DDC97]" : "text-[#FF6B6B]",
+                    isFixed ? "text-[var(--lc-safe)]" : "text-[var(--lc-leak)]",
                   )}
                   aria-hidden="true"
                 />
-                <code className="break-all font-mono text-[#EEF4FA]">
+                <code className="break-all font-mono text-[var(--lc-ink)]">
                   {finding.filePath}
                 </code>
-                <span className="font-mono text-[11px] tabular-nums text-[#7B95B0]">
+                <span className="font-mono text-[11px] tabular-nums text-[var(--lc-subtle)]">
                   Line {finding.line}
                 </span>
               </div>
@@ -166,13 +183,13 @@ export function FindingCard({
           </div>
 
           {/* Masked secret & line preview */}
-          <div className="mt-3.5 overflow-hidden rounded-lg border border-[#223752] bg-[#0E1A2B]/85">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1D314B] px-3 py-1.5 text-[11px]">
-              <span className="flex items-center gap-1.5 text-[#7B95B0]">
-                <KeyRound className="h-3 w-3 text-[#FFC857]" aria-hidden="true" />
+          <div className="mt-3.5 overflow-hidden rounded-lg border border-[var(--lc-border)] bg-[var(--lc-surface-inset)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--lc-border)] px-3 py-1.5 text-[11px]">
+              <span className="flex items-center gap-1.5 text-[var(--lc-subtle)]">
+                <KeyRound className="h-3 w-3 text-[var(--lc-warning)]" aria-hidden="true" />
                 Masked match
               </span>
-              <code className="font-mono text-[#FFC857]">
+              <code className="font-mono text-[var(--lc-warning)]">
                 {finding.maskedValue}
               </code>
             </div>
@@ -180,17 +197,17 @@ export function FindingCard({
             <div className="flex items-stretch overflow-x-auto font-mono text-xs leading-relaxed">
               <span
                 aria-hidden="true"
-                className="select-none border-r border-[#1D314B] px-3 py-2.5 text-right tabular-nums text-[#7B95B0]"
+                className="select-none border-r border-[var(--lc-border)] px-3 py-2.5 text-right tabular-nums text-[var(--lc-subtle)]"
               >
                 {finding.line}
               </span>
-              <pre className="px-3 py-2.5 text-[#EEF4FA]">
+              <pre className="px-3 py-2.5 text-[var(--lc-ink)]">
                 <code>{finding.linePreview}</code>
               </pre>
             </div>
           </div>
 
-          {/* Smooth expandable plain-English fix steps */}
+          {/* Smooth expandable plain-English fix steps & copy fix command */}
           <CollapsibleContent forceMount>
             <AnimatePresence initial={false}>
               {isExpanded && (
@@ -202,26 +219,50 @@ export function FindingCard({
                   transition={{ duration: 0.22, ease: "easeOut" }}
                   className="overflow-hidden"
                 >
-                  <div className="mt-4 rounded-lg border border-[#223752] bg-[#0E1A2B]/65 p-4 text-sm">
-                    <p className="leading-relaxed text-[#EEF4FA]">
+                  <div className="mt-4 rounded-lg border border-[var(--lc-border)] bg-[var(--lc-surface-inset)]/70 p-4 text-sm">
+                    <p className="leading-relaxed text-[var(--lc-ink)]">
                       {finding.explanation}
                     </p>
 
                     <Separator className="my-3" />
 
-                    <h4 className="font-display text-sm font-semibold text-[#3DDC97]">
+                    <h4 className="font-display text-sm font-semibold text-[var(--lc-safe)]">
                       How to fix this
                     </h4>
-                    <ol className="mt-2.5 space-y-2 text-sm text-[#C4D3E3]">
+                    <ol className="mt-2.5 space-y-2 text-sm text-[var(--lc-muted)]">
                       {finding.fixSteps.map((step, stepIndex) => (
                         <li key={stepIndex} className="flex items-start gap-2.5">
-                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#233955] bg-[#16263C] font-mono text-[11px] font-semibold tabular-nums text-[#3DDC97]">
+                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[var(--lc-border)] bg-[var(--lc-surface)] font-mono text-[11px] font-semibold tabular-nums text-[var(--lc-safe)]">
                             {stepIndex + 1}
                           </span>
                           <span className="leading-relaxed">{step}</span>
                         </li>
                       ))}
                     </ol>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--lc-border)] bg-[var(--lc-surface)] px-3 py-2">
+                      <code className="truncate font-mono text-xs text-[var(--lc-ink)]">
+                        {finding.copyFixCommand}
+                      </code>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={handleCopyCommand}
+                      >
+                        {copiedCommand ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-[var(--lc-safe)]" aria-hidden="true" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            Copy fix command
+                          </>
+                        )}
+                      </Button>
+                    </div>
                   </div>
                 </motion.div>
               )}

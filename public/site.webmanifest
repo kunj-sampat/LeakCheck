@@ -1,0 +1,17 @@
+{
+  "name": "LeakCheck",
+  "short_name": "LeakCheck",
+  "description": "Browser-only secret scanner to catch exposed passwords and API keys before pushing to GitHub.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E1A2B",
+  "theme_color": "#0E1A2B",
+  "icons": [
+    {
+      "src": "/leakcheck-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

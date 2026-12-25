@@ -33,7 +33,7 @@ export function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[#233955] bg-[#16263C] p-6 text-[#EEF4FA] shadow-2xl focus:outline-none",
+          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[var(--lc-border)] bg-[var(--lc-surface)] p-6 text-[var(--lc-ink)] shadow-2xl focus:outline-none",
           className,
         )}
         {...props}
@@ -41,7 +41,7 @@ export function DialogContent({
         {children}
         <DialogPrimitive.Close
           aria-label="Close"
-          className="absolute right-4 top-4 rounded-md p-1.5 text-[#7B95B0] transition-colors duration-150 hover:bg-[#1B2E48] hover:text-[#EEF4FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3DDC97] cursor-pointer"
+          className="absolute right-4 top-4 rounded-md p-1.5 text-[var(--lc-subtle)] transition-colors duration-150 hover:bg-[var(--lc-surface-elevated)] hover:text-[var(--lc-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-safe)] cursor-pointer"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </DialogPrimitive.Close>
@@ -66,7 +66,7 @@ export function DialogTitle({
   return (
     <DialogPrimitive.Title
       className={cn(
-        "font-display text-xl font-semibold tracking-tight text-[#EEF4FA]",
+        "font-display text-xl font-semibold tracking-tight text-[var(--lc-ink)]",
         className,
       )}
       {...props}
@@ -80,7 +80,7 @@ export function DialogDescription({
 }: ComponentPropsWithoutRef<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description
-      className={cn("text-sm text-[#A6BAD0]", className)}
+      className={cn("text-sm text-[var(--lc-muted)]", className)}
       {...props}
     />
   );

@@ -12,7 +12,7 @@ export function Progress({
     <ProgressPrimitive.Root
       value={clamped}
       className={cn(
-        "relative h-2 w-full overflow-hidden rounded-full border border-[#233955] bg-[#0E1A2B]",
+        "relative h-2 w-full overflow-hidden rounded-full border border-[var(--lc-border)] bg-[var(--lc-surface-inset)]",
         className,
       )}
       {...props}

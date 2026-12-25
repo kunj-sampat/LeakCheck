@@ -19,6 +19,8 @@ import type {
   WorkerResponse,
 } from "../scanner/types";
 
+const CHUNK_SIZE_BYTES = 512 * 1024; // 512 KB streamed slices for large text files
+
 interface WorkerScope {
   postMessage: (message: WorkerResponse) => void;
   addEventListener: (
@@ -44,6 +46,55 @@ workerScope.addEventListener("message", (event: MessageEvent<WorkerRequest>) => 
   }
 });
 
+async function scanLargeFileInChunks(
+  filePath: string,
+  file: File,
+  findings: Finding[],
+): Promise<boolean> {
+  // Peek first 8 KB before streaming so non-extension binaries are skipped cleanly
+  const headBytes = new Uint8Array(await file.slice(0, 8192).arrayBuffer());
+  if (isBinaryContent(headBytes)) {
+    return false;
+  }
+
+  const streamDecoder = new TextDecoder("utf-8", { fatal: false });
+  let remainder = "";
+  let lineOffset = 0;
+
+  for (let offset = 0; offset < file.size; offset += CHUNK_SIZE_BYTES) {
+    if (cancelled) {
+      return true;
+    }
+
+    const slice = file.slice(offset, Math.min(offset + CHUNK_SIZE_BYTES, file.size));
+    const bytes = new Uint8Array(await slice.arrayBuffer());
+    const isLast = offset + CHUNK_SIZE_BYTES >= file.size;
+    const chunkText = streamDecoder.decode(bytes, { stream: !isLast });
+    const combined = remainder + chunkText;
+
+    if (isLast) {
+      if (combined.length > 0) {
+        findings.push(...scanFileContent(filePath, combined, lineOffset));
+      }
+      remainder = "";
+    } else {
+      const lastNewline = combined.lastIndexOf("\n");
+      if (lastNewline === -1) {
+        remainder = combined;
+      } else {
+        const completeBlock = combined.slice(0, lastNewline);
+        remainder = combined.slice(lastNewline + 1);
+        if (completeBlock.length > 0) {
+          findings.push(...scanFileContent(filePath, completeBlock, lineOffset));
+          lineOffset += completeBlock.split(/\r?\n/).length;
+        }
+      }
+    }
+  }
+
+  return true;
+}
+
 async function runScan(payload: Extract<WorkerRequest, { type: "start" }>): Promise<void> {
   const startTime = performance.now();
   const skipped = { ...createEmptySkipped(), ...payload.initialSkipped };
@@ -51,7 +102,7 @@ async function runScan(payload: Extract<WorkerRequest, { type: "start" }>): Prom
 
   const toScan: typeof payload.files = [];
   for (const item of payload.files) {
-    const reason = shouldSkipFileMetadata(item.path);
+    const reason = shouldSkipFileMetadata(item.path, item.size);
     if (reason) {
       incrementSkipped(skipped, reason);
     } else {
@@ -71,7 +122,7 @@ async function runScan(payload: Extract<WorkerRequest, { type: "start" }>): Prom
 
       if (typeof item.content === "string") {
         gitignoreRuleSets.push(parseGitignore(item.path, item.content));
-      } else if (item.file) {
+      } else if (item.file && item.size <= BINARY_PEEK_THRESHOLD_BYTES) {
         try {
           const text = decoder.decode(await item.file.arrayBuffer());
           gitignoreRuleSets.push(parseGitignore(item.path, text));
@@ -111,39 +162,40 @@ async function runScan(payload: Extract<WorkerRequest, { type: "start" }>): Prom
         },
       });
 
-      let text: string | null = null;
       if (typeof item.content === "string") {
-        text = item.content;
+        const fileFindings = scanFileContent(item.path, item.content);
+        if (fileFindings.length > 0) {
+          findings.push(...fileFindings);
+        }
+        filesScanned++;
       } else if (item.file) {
         try {
           if (item.size > BINARY_PEEK_THRESHOLD_BYTES) {
-            const headBuffer = await item.file.slice(0, 8192).arrayBuffer();
-            if (isBinaryContent(new Uint8Array(headBuffer))) {
+            const wasText = await scanLargeFileInChunks(item.path, item.file, findings);
+            if (!wasText) {
               incrementSkipped(skipped, "binary");
-              continue;
+            } else {
+              filesScanned++;
             }
-          }
-          const buffer = await item.file.arrayBuffer();
-          const bytes = new Uint8Array(buffer);
-          if (isBinaryContent(bytes)) {
-            incrementSkipped(skipped, "binary");
           } else {
-            text = decoder.decode(bytes);
+            const buffer = await item.file.arrayBuffer();
+            const bytes = new Uint8Array(buffer);
+            if (isBinaryContent(bytes)) {
+              incrementSkipped(skipped, "binary");
+            } else {
+              const text = decoder.decode(bytes);
+              const fileFindings = scanFileContent(item.path, text);
+              if (fileFindings.length > 0) {
+                findings.push(...fileFindings);
+              }
+              filesScanned++;
+            }
           }
         } catch {
           incrementSkipped(skipped, "unreadable");
         }
       }
 
-      if (text !== null) {
-        const fileFindings = scanFileContent(item.path, text);
-        if (fileFindings.length > 0) {
-          findings.push(...fileFindings);
-        }
-        filesScanned++;
-      }
-
-      // Emit progress periodically or on the final item so UI stays smooth without overhead
       if (index === activeFiles.length - 1 || index % 5 === 0) {
         workerScope.postMessage({
           type: "progress",

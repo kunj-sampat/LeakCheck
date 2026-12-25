@@ -4,20 +4,20 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3DDC97] disabled:pointer-events-none disabled:opacity-50 cursor-pointer active:translate-y-[0.5px]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-safe)] disabled:pointer-events-none disabled:opacity-50 cursor-pointer active:translate-y-[0.5px]",
   {
     variants: {
       variant: {
         primary:
-          "bg-[#3DDC97] text-[#0E1A2B] hover:bg-[#4EE2A1] font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.3)]",
+          "bg-[#3DDC97] text-[#0E1A2B] hover:bg-[#4EE2A1] font-semibold shadow-xs",
         secondary:
-          "bg-[#1B2E48] text-[#EEF4FA] border border-[#2A4263] hover:bg-[#223958] hover:border-[#37567F]",
+          "bg-[var(--lc-surface-elevated)] text-[var(--lc-ink)] border border-[var(--lc-border)] hover:opacity-90",
         outline:
-          "border border-[#263E5C] bg-[#0E1A2B]/40 text-[#EEF4FA] hover:bg-[#1B2E48] hover:border-[#37567F]",
+          "border border-[var(--lc-border)] bg-[var(--lc-surface-inset)]/60 text-[var(--lc-ink)] hover:bg-[var(--lc-surface-elevated)]",
         ghost:
-          "text-[#9FB4CC] hover:text-[#EEF4FA] hover:bg-[#1B2E48]/70",
+          "text-[var(--lc-muted)] hover:text-[var(--lc-ink)] hover:bg-[var(--lc-surface-elevated)]",
         safeOutline:
-          "border border-[#3DDC97]/45 bg-[#3DDC97]/12 text-[#3DDC97] hover:bg-[#3DDC97]/20",
+          "border border-[var(--lc-safe)]/45 bg-[var(--lc-safe)]/12 text-[var(--lc-safe)] hover:bg-[var(--lc-safe)]/20",
       },
       size: {
         default: "h-9 px-4 py-2",

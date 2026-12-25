@@ -1,6 +1,7 @@
 import type { SkippedBreakdown } from "./types";
 
-export const BINARY_PEEK_THRESHOLD_BYTES = 1024 * 1024; // 1 MB header-check threshold before full decode
+export const BINARY_PEEK_THRESHOLD_BYTES = 1024 * 1024; // 1 MB threshold for chunked/header-peek reading
+export const SAFE_MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB memory-safety cap per file in browser
 
 export const IGNORED_DIRS = new Set([
   "node_modules",
@@ -87,13 +88,14 @@ export const BINARY_EXTENSIONS = new Set([
   "ds_store",
 ]);
 
-export type SkipReason = "ignoredDir" | "binary" | null;
+export type SkipReason = "ignoredDir" | "binary" | "tooLarge" | null;
 
 export function createEmptySkipped(): SkippedBreakdown {
   return {
     ignoredDir: 0,
     gitignoredEnv: 0,
     binary: 0,
+    tooLarge: 0,
     unreadable: 0,
     total: 0,
   };
@@ -163,12 +165,25 @@ export function isBinaryContent(bytes: Uint8Array): boolean {
   return controlCount / sampleLength > 0.15;
 }
 
-export function shouldSkipFileMetadata(relativePath: string): SkipReason {
+export function shouldSkipFileMetadata(relativePath: string, size = 0): SkipReason {
   if (hasIgnoredDirectory(relativePath)) {
     return "ignoredDir";
   }
   if (isBinaryExtension(relativePath)) {
     return "binary";
   }
+  if (size > SAFE_MAX_FILE_BYTES) {
+    return "tooLarge";
+  }
   return null;
+}
+
+export function formatSkippedSummary(skipped: SkippedBreakdown): string {
+  const parts: string[] = [];
+  if (skipped.ignoredDir > 0) parts.push(`${skipped.ignoredDir} ignored folder/file`);
+  if (skipped.gitignoredEnv > 0) parts.push(`${skipped.gitignoredEnv} gitignored .env`);
+  if (skipped.binary > 0) parts.push(`${skipped.binary} binary`);
+  if (skipped.tooLarge > 0) parts.push(`${skipped.tooLarge} > 50 MB`);
+  if (skipped.unreadable > 0) parts.push(`${skipped.unreadable} unreadable`);
+  return parts.length > 0 ? parts.join(", ") : "none";
 }

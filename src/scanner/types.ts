@@ -1,30 +1,44 @@
 export type Severity = "critical" | "high" | "medium";
+export type Confidence = "high" | "medium";
 
 export type RuleId =
   | "aws-access-key"
   | "github-token"
   | "google-api-key"
+  | "stripe-key"
+  | "ai-provider-key"
+  | "slack-token"
+  | "discord-token"
+  | "twilio-key"
+  | "email-provider-key"
+  | "firebase-config"
+  | "supabase-key"
   | "private-key"
   | "database-url"
-  | "hardcoded-password";
+  | "jwt-secret"
+  | "hardcoded-password"
+  | "generic-high-entropy";
 
 export interface Finding {
   id: string;
   ruleId: RuleId;
   ruleName: string;
   severity: Severity;
+  confidence: Confidence;
   filePath: string;
   line: number;
   maskedValue: string;
   linePreview: string;
   explanation: string;
   fixSteps: string[];
+  copyFixCommand: string;
 }
 
 export interface SkippedBreakdown {
   ignoredDir: number;
   gitignoredEnv: number;
   binary: number;
+  tooLarge: number;
   unreadable: number;
   total: number;
 }

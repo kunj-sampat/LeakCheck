@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0E1A2B" />
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="#16263C" stroke="#233955" stroke-width="2" />
+  <rect x="108" y="120" width="76" height="76" rx="18" fill="#0E1A2B" stroke="#284163" stroke-width="2" />
+  <path
+    d="M146 134L167 143V158.5C167 171.2 158.3 181.6 146 185C133.7 181.6 125 171.2 125 158.5V143L146 134Z"
+    fill="#16263C"
+    stroke="#3DDC97"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <circle cx="146" cy="155" r="6" stroke="#EEF4FA" stroke-width="2.5" />
+  <path d="M146 161V171M146 167H151.5" stroke="#3DDC97" stroke-width="2.5" stroke-linecap="round" />
+  <text x="206" y="170" fill="#EEF4FA" font-family="Georgia, serif" font-size="40" font-weight="700">LeakCheck</text>
+  <text x="108" y="275" fill="#EEF4FA" font-family="Georgia, serif" font-size="52" font-weight="700">
+    Catch exposed secrets before you push.
+  </text>
+  <text x="108" y="340" fill="#A6BAD0" font-family="sans-serif" font-size="28">
+    100% browser-based Web Worker scanner. Zero uploads, zero storage, zero tracking.
+  </text>
+  <rect x="108" y="420" width="320" height="54" rx="10" fill="#3DDC97" fill-opacity="0.14" stroke="#3DDC97" stroke-opacity="0.5" />
+  <text x="136" y="454" fill="#3DDC97" font-family="monospace" font-size="22" font-weight="600">connect-src 'none' · CSP</text>
+  <rect x="452" y="420" width="340" height="54" rx="10" fill="#0E1A2B" stroke="#233955" />
+  <text x="480" y="454" fill="#EEF4FA" font-family="monospace" font-size="22">16+ Detection Rules</text>
+</svg>

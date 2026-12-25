@@ -13,7 +13,7 @@ const PRIVACY_POINTS = [
   {
     icon: HardDrive,
     title: "No access to your computer or files",
-    body: "LeakCheck only reads the specific folder you choose or drop, strictly inside your browser's temporary memory using a local Web Worker. There is no backend server or database.",
+    body: "LeakCheck only reads the specific folder, ZIP archive, or pasted text you provide, strictly inside your browser's temporary memory using a local Web Worker. There is no backend server or database.",
   },
   {
     icon: EyeOff,
@@ -23,7 +23,7 @@ const PRIVACY_POINTS = [
   {
     icon: Lock,
     title: "No analytics or external network requests",
-    body: "LeakCheck includes no tracking scripts, ads, or third-party APIs. Fonts are self-hosted inside the app bundle, and a strict Content Security Policy blocks outbound connections.",
+    body: "LeakCheck includes no tracking scripts, ads, or third-party APIs. Fonts are self-hosted inside the app bundle, and a strict Content Security Policy (connect-src 'none') blocks outbound connections.",
   },
 ];
 
@@ -33,7 +33,7 @@ export function PrivacyPolicyDialog() {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="font-medium text-[#A6BAD0] underline decoration-[#2B4463] underline-offset-4 transition-colors duration-150 hover:text-[#3DDC97] hover:decoration-[#3DDC97] cursor-pointer"
+          className="font-medium text-[var(--lc-muted)] underline decoration-[var(--lc-border)] underline-offset-4 transition-colors duration-150 hover:text-[var(--lc-safe)] hover:decoration-[var(--lc-safe)] cursor-pointer"
         >
           Privacy Policy
         </button>
@@ -41,7 +41,7 @@ export function PrivacyPolicyDialog() {
 
       <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <div className="mb-1 inline-flex items-center gap-2 text-xs font-medium text-[#3DDC97]">
+          <div className="mb-1 inline-flex items-center gap-2 text-xs font-medium text-[var(--lc-safe)]">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             100% Client-Side Privacy Policy
           </div>
@@ -59,14 +59,14 @@ export function PrivacyPolicyDialog() {
             const Icon = point.icon;
             return (
               <div key={point.title} className="flex items-start gap-3">
-                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#233955] bg-[#0E1A2B]">
-                  <Icon className="h-4 w-4 text-[#3DDC97]" aria-hidden="true" />
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--lc-border)] bg-[var(--lc-surface-inset)]">
+                  <Icon className="h-4 w-4 text-[var(--lc-safe)]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-display text-sm font-semibold text-[#EEF4FA]">
+                  <h3 className="font-display text-sm font-semibold text-[var(--lc-ink)]">
                     {point.title}
                   </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[#A6BAD0]">
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--lc-muted)]">
                     {point.body}
                   </p>
                 </div>
@@ -77,10 +77,10 @@ export function PrivacyPolicyDialog() {
 
         <Separator className="my-4" />
 
-        <p className="text-xs leading-relaxed text-[#7B95B0]">
+        <p className="text-xs leading-relaxed text-[var(--lc-subtle)]">
           Note: Automated scanning reduces the risk of leaking common credentials before{" "}
-          <code className="font-mono text-[#A6BAD0]">git push</code>, though no scanner catches
-          every possible secret.
+          <code className="font-mono text-[var(--lc-muted)]">git push</code>, though no scanner
+          catches every possible secret.
         </p>
       </DialogContent>
     </Dialog>

@@ -35,12 +35,12 @@ export function ScanningState({
       : [progress.currentFile].filter(Boolean);
 
   return (
-    <Card aria-live="polite" className="border-[#223752]">
-      <CardHeader className="flex-row flex-wrap items-start justify-between gap-4 border-b border-[#223752]">
+    <Card aria-live="polite">
+      <CardHeader className="flex-row flex-wrap items-start justify-between gap-4 border-b border-[var(--lc-border)]">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
             <Loader2
-              className="h-4 w-4 animate-spin text-[#3DDC97]"
+              className="h-4 w-4 animate-spin text-[var(--lc-safe)]"
               aria-hidden="true"
             />
             <CardTitle>Scanning {projectName}</CardTitle>
@@ -59,10 +59,10 @@ export function ScanningState({
       <CardContent className="pt-5 space-y-5">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-mono tabular-nums text-[#EEF4FA]">
+            <span className="font-mono tabular-nums text-[var(--lc-ink)]">
               {progress.filesScanned} / {progress.totalToScan} files ({percent}%)
             </span>
-            <span className="font-mono tabular-nums text-[#7B95B0]">
+            <span className="font-mono tabular-nums text-[var(--lc-subtle)]">
               {progress.skipped.total} skipped
             </span>
           </div>
@@ -70,11 +70,10 @@ export function ScanningState({
           <Progress value={percent} aria-label="Scan progress" />
         </div>
 
-        {/* File viewport with smooth sweeping scan line */}
-        <div className="relative overflow-hidden rounded-lg border border-[#223752] bg-[#0E1A2B]/85 p-3">
+        <div className="relative overflow-hidden rounded-lg border border-[var(--lc-border)] bg-[var(--lc-surface-inset)] p-3">
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-8 border-t border-[#3DDC97]/80 bg-gradient-to-b from-[#3DDC97]/16 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-8 border-t border-[var(--lc-safe)]/80 bg-gradient-to-b from-[var(--lc-safe)]/15 to-transparent"
             animate={{ y: [0, 118, 0] }}
             transition={{
               duration: 1.45,
@@ -94,13 +93,13 @@ export function ScanningState({
                   transition={{ duration: 0.16, ease: "easeOut" }}
                   className={`flex items-center gap-2 rounded px-2.5 py-1.5 ${
                     isCurrent
-                      ? "bg-[#16263C] text-[#EEF4FA]"
-                      : "text-[#7B95B0]"
+                      ? "bg-[var(--lc-surface)] text-[var(--lc-ink)]"
+                      : "text-[var(--lc-subtle)]"
                   }`}
                 >
                   <FileCode2
                     className={`h-3.5 w-3.5 shrink-0 ${
-                      isCurrent ? "text-[#3DDC97]" : "text-[#7B95B0]"
+                      isCurrent ? "text-[var(--lc-safe)]" : "text-[var(--lc-subtle)]"
                     }`}
                     aria-hidden="true"
                   />

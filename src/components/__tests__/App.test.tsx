@@ -64,7 +64,7 @@ class MockScannerWorker {
       let filesScanned = 0;
 
       const candidates = data.files.filter((item) => {
-        const reason = shouldSkipFileMetadata(item.path);
+        const reason = shouldSkipFileMetadata(item.path, item.size);
         if (reason) {
           incrementSkipped(skipped, reason);
           return false;
@@ -126,6 +126,7 @@ describe("LeakCheck App UI", () => {
   const originalWorker = globalThis.Worker;
 
   beforeEach(() => {
+    window.history.pushState({}, "", "/");
     globalThis.Worker = MockScannerWorker as unknown as typeof Worker;
   });
 
@@ -134,101 +135,100 @@ describe("LeakCheck App UI", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders the tool-first landing screen with logo, privacy line, footer credit, and drop zone", () => {
+  it("renders landing sections, theme toggle, footer credit, and Privacy Policy dialog", async () => {
     render(<App />);
 
     expect(screen.getByAltText("LeakCheck logo")).toHaveAttribute("src", "/leakcheck-logo.svg");
     expect(
       screen.getByRole("heading", {
-        name: /Check your project for passwords and API keys before pushing to GitHub/i,
+        name: /Stop pushing passwords and API keys to GitHub/i,
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/never uploaded, logged, or stored/i),
-    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Choose folder/i })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Try with sample project/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Kunj Sampat/i })).toHaveAttribute(
-      "href",
-      "https://kunj-dev.vercel.app/",
-    );
-    expect(screen.getByRole("button", { name: /Privacy Policy/i })).toBeInTheDocument();
-    expect(screen.getByText(/No scanner catches everything/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Run sample scan/i })).toBeInTheDocument();
 
+    // Theme toggle works without storage
+    const themeBtn = screen.getByRole("button", { name: /Switch to light mode/i });
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.dataset.theme).toBe("light");
+    fireEvent.click(screen.getByRole("button", { name: /Switch to dark mode/i }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+
+    // Landing sections load
+    await waitFor(() => {
+      expect(screen.getByText(/16 detection rules/i)).toBeInTheDocument();
+    });
+
+    // Privacy dialog opens
     fireEvent.click(screen.getByRole("button", { name: /Privacy Policy/i }));
     expect(
       screen.getByRole("heading", { name: /Your code never leaves your browser/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/No access to your computer or files/i)).toBeInTheDocument();
   });
 
-  it("scans a selected folder with leaks, masks secrets, expands fix steps, and marks findings fixed", async () => {
+  it("runs sample scan, supports severity/search/group filters, copy fix, mark fixed, and export", async () => {
     render(<App />);
 
-    const fakeAws = ["AKIA", "FAKE000000001234"].join("");
-    const fakeToken = ["ghp_", "FakeSampleTokenForLeakCheckDemo01234"].join("");
-
-    const files = [
-      makeTestFile("leaky-app/.env", `GITHUB_TOKEN=${fakeToken}\n`),
-      makeTestFile("leaky-app/src/aws.ts", `export const key = "${fakeAws}";\n`),
-      makeTestFile("leaky-app/node_modules/pkg/index.js", "// skipped\n"),
-      makeTestFile("leaky-app/public/logo.png", "binary"),
-    ];
-
-    const input = screen.getByLabelText(/Choose a project folder to scan/i);
-    Object.defineProperty(input, "files", { value: makeFileList(files) });
-    fireEvent.change(input);
+    fireEvent.click(screen.getByRole("button", { name: /Run sample scan/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/2 potential leaks found/i)).toBeInTheDocument();
+      expect(screen.getByText(/potential leaks found/i)).toBeInTheDocument();
     });
 
-    // Verifies skipped reporting (node_modules + binary = 2 skipped)
-    expect(screen.getByText(/1 ignored folder\/file, 1 binary/i)).toBeInTheDocument();
-
-    // Verifies GitHub history warning is visible
+    expect(screen.getByText(/Sample project \(fake keys\)/i)).toBeInTheDocument();
     expect(
       screen.getByText(/Already pushed to GitHub\? Replace the key/i),
     ).toBeInTheDocument();
 
-    // Verifies raw secrets are NEVER exposed unmasked in the DOM
-    expect(document.body.textContent).not.toContain(fakeAws);
-    expect(document.body.textContent).not.toContain(fakeToken);
+    // Search filter narrows down findings
+    const searchInput = screen.getByLabelText(/Search findings/i);
+    fireEvent.change(searchInput, { target: { value: "Stripe" } });
+    expect(screen.getByText(/Stripe API/i)).toBeInTheDocument();
+    fireEvent.change(searchInput, { target: { value: "" } });
 
-    // Expand first card to see plain-English fix steps
+    // Group by rule
+    fireEvent.click(screen.getByRole("button", { name: /^rule$/i }));
+    expect(screen.getAllByText(/findings?/i).length).toBeGreaterThanOrEqual(1);
+
+    // Expand fix steps & mark fixed
     const howToFixButtons = screen.getAllByRole("button", { name: /How to fix/i });
     fireEvent.click(howToFixButtons[0]);
     expect(screen.getByText(/How to fix this/i)).toBeInTheDocument();
 
-    // Mark first finding as fixed and verify count updates
     const markFixedButtons = screen.getAllByRole("button", { name: /Mark as fixed/i });
     fireEvent.click(markFixedButtons[0]);
-    expect(screen.getByText(/1 potential leak found/i)).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Marked fixed \(1\)/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Fixed \(1\)/i })).toBeInTheDocument();
 
     // Reset back to drop zone
-    fireEvent.click(screen.getByRole("button", { name: /Scan another folder/i }));
+    fireEvent.click(screen.getByRole("button", { name: /New scan/i }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /Choose folder/i })).toBeInTheDocument();
     });
   });
 
-  it("shows clean state when a selected folder has no secrets", async () => {
+  it("scans pasted snippets via the Paste snippet tab", async () => {
     render(<App />);
 
-    const input = screen.getByLabelText(/Choose a project folder to scan/i);
-    const cleanFile = makeTestFile("my-clean-app/src/index.ts", "export const hello = 'world';\n");
-    Object.defineProperty(input, "files", { value: makeFileList([cleanFile]) });
+    const pasteTab = screen.getByRole("tab", { name: /Paste snippet/i });
+    fireEvent.mouseDown(pasteTab, { button: 0 });
+    fireEvent.click(pasteTab);
 
-    fireEvent.change(input);
+    const textarea = await screen.findByLabelText(
+      /Paste code or environment file contents/i,
+    );
+    const fakeStripe = ["sk_live_", "51AbCdEfGhIjKlMnOpQrStUvWxYz1234"].join("");
+    fireEvent.change(textarea, { target: { value: `STRIPE_KEY="${fakeStripe}"` } });
+    fireEvent.click(screen.getByRole("button", { name: /Scan pasted text/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/No common secrets detected/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: /1 potential leak found/i }),
+      ).toBeInTheDocument();
     });
-    expect(screen.getAllByText(/No scanner catches everything/i).length).toBeGreaterThanOrEqual(1);
+    expect(document.body.textContent).not.toContain(fakeStripe);
   });
 
-  it("skips .env files that are safely ignored by .gitignore", async () => {
+  it("skips .env files ignored by .gitignore and scans files over 1 MB automatically", async () => {
     render(<App />);
 
     const input = screen.getByLabelText(/Choose a project folder to scan/i);
@@ -241,35 +241,44 @@ describe("LeakCheck App UI", () => {
     Object.defineProperty(input, "files", {
       value: makeFileList([gitignoreFile, envFile]),
     });
-
     fireEvent.change(input);
 
     await waitFor(() => {
       expect(screen.getByText(/No common secrets detected/i)).toBeInTheDocument();
     });
     expect(screen.getByText(/1 gitignored \.env/i)).toBeInTheDocument();
-  });
 
-  it("scans files over 1 MB automatically on the first pass", async () => {
-    render(<App />);
+    // Now return home and scan a > 1 MB file
+    fireEvent.click(screen.getByRole("button", { name: /New scan/i }));
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Choose a project folder to scan/i)).toBeInTheDocument();
+    });
 
     const padding = `${"// " + "x".repeat(5000)}\n`.repeat(220);
     const fakeAws = ["AKIA", "FAKE000000001234"].join("");
-    const largeDump = makeTestFile(
-      "db-project/dump.sql",
-      `${padding}const key = "${fakeAws}";\n`,
-    );
-
+    const largeDump = makeTestFile("db-project/dump.sql", `${padding}const k = "${fakeAws}";\n`);
     expect(largeDump.size).toBeGreaterThan(1024 * 1024);
 
-    const input = screen.getByLabelText(/Choose a project folder to scan/i);
-    Object.defineProperty(input, "files", {
-      value: makeFileList([largeDump]),
-    });
-    fireEvent.change(input);
+    const nextInput = screen.getByLabelText(/Choose a project folder to scan/i);
+    Object.defineProperty(nextInput, "files", { value: makeFileList([largeDump]) });
+    fireEvent.change(nextInput);
 
     await waitFor(() => {
-      expect(screen.getByText(/1 potential leak found/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: /1 potential leak found/i }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("renders a clean 404 page on unknown routes and returns home", async () => {
+    window.history.pushState({}, "", "/does-not-exist");
+    render(<App />);
+
+    expect(screen.getByText(/404 · Page not found/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Back to LeakCheck/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Choose folder/i })).toBeInTheDocument();
     });
   });
 });

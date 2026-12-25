@@ -1,27 +1,30 @@
-import { Info, RotateCcw, ShieldCheck } from "lucide-react";
-import { formatSkippedSummary } from "@/components/ResultsView";
+import { Info, RefreshCw, RotateCcw, ShieldCheck } from "lucide-react";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatSkippedSummary } from "@/scanner/filters";
 import type { ScanStats } from "@/scanner/types";
 
 interface CleanStateProps {
   projectName: string;
   stats: ScanStats;
+  onRescan: () => void;
   onReset: () => void;
 }
 
 export function CleanState({
   projectName,
   stats,
+  onRescan,
   onReset,
 }: CleanStateProps) {
   return (
-    <Card className="border-[#3DDC97]/40">
-      <CardHeader className="flex-row flex-wrap items-start justify-between gap-4 border-b border-[#223752]">
+    <Card className="border-[var(--lc-safe)]/45">
+      <CardHeader className="flex-row flex-wrap items-start justify-between gap-4 border-b border-[var(--lc-border)]">
         <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#3DDC97]/35 bg-[#3DDC97]/12">
-            <ShieldCheck className="h-5 w-5 text-[#3DDC97]" aria-hidden="true" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--lc-safe)]/40 bg-[var(--lc-safe)]/12">
+            <ShieldCheck className="h-5 w-5 text-[var(--lc-safe)]" aria-hidden="true" />
           </div>
           <div>
             <CardTitle className="text-xl sm:text-2xl">
@@ -29,20 +32,25 @@ export function CleanState({
                 ? "No scannable text files found"
                 : "No common secrets detected"}
             </CardTitle>
-            <p className="mt-1.5 text-sm text-[#A6BAD0]">
+            <p className="mt-1.5 text-sm text-[var(--lc-muted)]">
               {stats.filesScanned === 0 ? (
                 <>
                   Every item in{" "}
-                  <code className="font-mono text-xs text-[#EEF4FA]">{projectName}</code>{" "}
+                  <code className="font-mono text-xs text-[var(--lc-ink)]">{projectName}</code>{" "}
                   was skipped ({stats.skipped.total}: {formatSkippedSummary(stats.skipped)}).
                 </>
               ) : (
                 <>
-                  Scanned <strong className="text-[#EEF4FA]">{stats.filesScanned}</strong>{" "}
+                  Scanned{" "}
+                  <strong className="text-[var(--lc-ink)]">
+                    <AnimatedNumber value={stats.filesScanned} />
+                  </strong>{" "}
                   {stats.filesScanned === 1 ? "file" : "files"} in{" "}
-                  <code className="font-mono text-xs text-[#EEF4FA]">{projectName}</code>{" "}
+                  <code className="font-mono text-xs text-[var(--lc-ink)]">{projectName}</code>{" "}
                   in {stats.durationMs} ms · Skipped{" "}
-                  <strong className="text-[#EEF4FA]">{stats.skipped.total}</strong>{" "}
+                  <strong className="text-[var(--lc-ink)]">
+                    <AnimatedNumber value={stats.skipped.total} />
+                  </strong>{" "}
                   ({formatSkippedSummary(stats.skipped)}).
                 </>
               )}
@@ -50,23 +58,29 @@ export function CleanState({
           </div>
         </div>
 
-        <Button type="button" variant="secondary" onClick={onReset}>
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          Scan another folder
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={onRescan}>
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Rescan
+          </Button>
+          <Button type="button" variant="secondary" size="sm" onClick={onReset}>
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            New scan
+          </Button>
+        </div>
       </CardHeader>
 
       <CardContent className="pt-5">
-        <Alert variant="default" className="bg-[#0E1A2B]/75">
-          <Info className="h-4 w-4 text-[#FFC857]" aria-hidden="true" />
+        <Alert variant="default" className="bg-[var(--lc-surface-inset)]">
+          <Info className="h-4 w-4 text-[var(--lc-warning)]" aria-hidden="true" />
           <AlertTitle>No scanner catches everything</AlertTitle>
           <AlertDescription>
-            LeakCheck looks for well-known key formats and common password assignments. Custom
-            secret formats, encoded credentials, or files inside skipped folders won&apos;t appear
-            here—always double-check that{" "}
-            <code className="font-mono text-xs text-[#EEF4FA]">.env</code> is listed in{" "}
-            <code className="font-mono text-xs text-[#EEF4FA]">.gitignore</code> before running{" "}
-            <code className="font-mono text-xs text-[#EEF4FA]">git push</code>.
+            LeakCheck looks for well-known key formats and high-entropy assignments. Custom tokens,
+            encoded credentials, or files inside skipped directories won&apos;t appear here—always
+            double-check that{" "}
+            <code className="font-mono text-xs text-[var(--lc-ink)]">.env</code> is listed in{" "}
+            <code className="font-mono text-xs text-[var(--lc-ink)]">.gitignore</code> before running{" "}
+            <code className="font-mono text-xs text-[var(--lc-ink)]">git push</code>.
           </AlertDescription>
         </Alert>
       </CardContent>

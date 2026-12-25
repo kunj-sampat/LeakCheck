@@ -3,12 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LeakCheck — Check your project for secrets before pushing to GitHub</title>
+    <meta name="theme-color" content="#0E1A2B" />
+    <title>LeakCheck — Scan Projects for Exposed Secrets Before Pushing to GitHub</title>
     <meta
       name="description"
-      content="Find leaked passwords, API keys, private keys, and database URLs in your project before you push to GitHub. Runs 100% locally in your browser."
+      content="Find exposed API keys, passwords, database URLs, and private keys before pushing to GitHub. 100% browser-based Web Worker scanner with zero uploads or tracking."
     />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="LeakCheck — Catch Exposed Secrets Before Git Push" />
+    <meta
+      property="og:description"
+      content="Scan folders, ZIP archives, or pasted snippets locally in your browser. Zero uploads, zero analytics, plain-English fix steps."
+    />
+    <meta property="og:image" content="/og-card.svg" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LeakCheck — Browser-Only Secret Scanner" />
+    <meta
+      name="twitter:description"
+      content="Catch leaked AWS, GitHub, Stripe, OpenAI, database URLs, and passwords locally before pushing to GitHub."
+    />
+    <meta name="twitter:image" content="/og-card.svg" />
+
     <link rel="icon" type="image/svg+xml" href="/leakcheck-logo.svg" />
+    <link rel="apple-touch-icon" href="/leakcheck-logo.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
   </head>
   <body class="bg-[#0E1A2B] text-[#EEF4FA] antialiased selection:bg-[#3DDC97]/25 selection:text-[#EEF4FA]">
     <div id="root"></div>

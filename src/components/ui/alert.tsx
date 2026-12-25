@@ -7,13 +7,13 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-[#233955] bg-[#16263C] text-[#EEF4FA]",
+        default: "border-[var(--lc-border)] bg-[var(--lc-surface)] text-[var(--lc-ink)]",
         warning:
-          "border-[#FFC857]/35 bg-[#FFC857]/[0.07] text-[#EEF4FA] [&>svg]:text-[#FFC857]",
+          "border-[var(--lc-warning)]/40 bg-[var(--lc-warning)]/[0.08] text-[var(--lc-ink)] [&>svg]:text-[var(--lc-warning)]",
         leak:
-          "border-[#FF6B6B]/40 bg-[#FF6B6B]/[0.08] text-[#EEF4FA] [&>svg]:text-[#FF6B6B]",
+          "border-[var(--lc-leak)]/45 bg-[var(--lc-leak)]/[0.08] text-[var(--lc-ink)] [&>svg]:text-[var(--lc-leak)]",
         safe:
-          "border-[#3DDC97]/35 bg-[#3DDC97]/[0.07] text-[#EEF4FA] [&>svg]:text-[#3DDC97]",
+          "border-[var(--lc-safe)]/40 bg-[var(--lc-safe)]/[0.08] text-[var(--lc-ink)] [&>svg]:text-[var(--lc-safe)]",
       },
     },
     defaultVariants: {
@@ -54,7 +54,7 @@ export function AlertDescription({
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
     <div
-      className={cn("mt-1 text-sm leading-relaxed text-[#C4D3E3]", className)}
+      className={cn("mt-1 text-sm leading-relaxed text-[var(--lc-muted)]", className)}
       {...props}
     />
   );

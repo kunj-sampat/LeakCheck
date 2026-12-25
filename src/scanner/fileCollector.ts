@@ -5,6 +5,7 @@ import {
   normalizePath,
 } from "./filters";
 import type { ScannableFile, SkippedBreakdown } from "./types";
+import { extractScannableFilesFromZip } from "./zipReader";
 
 export interface CollectedFilesResult {
   files: ScannableFile[];
@@ -107,6 +108,14 @@ async function traverseEntry(
 export async function collectFromDataTransfer(
   dataTransfer: DataTransfer,
 ): Promise<CollectedFilesResult> {
+  const droppedFiles = Array.from(dataTransfer.files ?? []);
+  if (
+    droppedFiles.length === 1 &&
+    droppedFiles[0].name.toLowerCase().endsWith(".zip")
+  ) {
+    return extractScannableFilesFromZip(droppedFiles[0]);
+  }
+
   const files: ScannableFile[] = [];
   const skipped = createEmptySkipped();
 
@@ -133,7 +142,6 @@ export async function collectFromDataTransfer(
     return { files, skipped, projectName };
   }
 
-  const droppedFiles = Array.from(dataTransfer.files ?? []);
   for (const file of droppedFiles) {
     const relative =
       (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
@@ -151,12 +159,18 @@ export async function collectFromDataTransfer(
   };
 }
 
-export function collectFromFileList(fileList: FileList): CollectedFilesResult {
+export async function collectFromFileList(
+  fileList: FileList,
+): Promise<CollectedFilesResult> {
+  const list = Array.from(fileList);
+  if (list.length === 1 && list[0].name.toLowerCase().endsWith(".zip")) {
+    return extractScannableFilesFromZip(list[0]);
+  }
+
   const files: ScannableFile[] = [];
   const skipped = createEmptySkipped();
-  const list = Array.from(fileList);
 
-  let rootFolderName = "Selected folder";
+  let rootFolderName = list.length === 1 ? list[0].name : "Selected files";
   if (list.length > 0) {
     const firstPath =
       (list[0] as File & { webkitRelativePath?: string }).webkitRelativePath || "";

@@ -11,7 +11,7 @@ export function TabsList({
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex items-center gap-1 rounded-lg border border-[#233955] bg-[#0E1A2B] p-1",
+        "inline-flex items-center gap-1 rounded-lg border border-[var(--lc-border)] bg-[var(--lc-surface-inset)] p-1",
         className,
       )}
       {...props}
@@ -26,7 +26,7 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "relative inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-[#9FB4CC] transition-colors duration-150 hover:text-[#EEF4FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3DDC97] data-[state=active]:text-[#0E1A2B] cursor-pointer",
+        "relative inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--lc-muted)] transition-colors duration-150 hover:text-[var(--lc-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-safe)] data-[state=active]:text-[#0E1A2B] cursor-pointer",
         className,
       )}
       {...props}
