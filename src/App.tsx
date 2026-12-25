@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CleanState } from "@/components/CleanState";
 import { DropZone } from "@/components/DropZone";
 import { ErrorState } from "@/components/ErrorState";
+import { PrivacyPolicyDialog } from "@/components/PrivacyPolicyDialog";
 import { ResultsView } from "@/components/ResultsView";
 import { ScanningState } from "@/components/ScanningState";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -385,6 +386,10 @@ export function App() {
                 >
                   Kunj Sampat
                 </a>
+                <span aria-hidden="true" className="mx-2 text-[#456182]">
+                  ·
+                </span>
+                <PrivacyPolicyDialog />
               </p>
             </div>
           </footer>

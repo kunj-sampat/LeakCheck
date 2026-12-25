@@ -152,7 +152,14 @@ describe("LeakCheck App UI", () => {
       "href",
       "https://kunj-dev.vercel.app/",
     );
+    expect(screen.getByRole("button", { name: /Privacy Policy/i })).toBeInTheDocument();
     expect(screen.getByText(/No scanner catches everything/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Privacy Policy/i }));
+    expect(
+      screen.getByRole("heading", { name: /Your code never leaves your browser/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/No access to your computer or files/i)).toBeInTheDocument();
   });
 
   it("scans a selected folder with leaks, masks secrets, expands fix steps, and marks findings fixed", async () => {
