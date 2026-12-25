@@ -1,4 +1,3 @@
-import { ShieldCheck } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { CleanState } from "@/components/CleanState";
@@ -355,23 +354,10 @@ export function App() {
                       className="scroll-mt-20 space-y-6"
                     >
                       <div className="max-w-3xl space-y-3">
-                        <motion.div
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.2, ease: "easeOut" }}
-                          className="inline-flex items-center gap-2 rounded-full border border-[var(--lc-border)] bg-[var(--lc-surface)] px-3 py-1 text-xs font-medium text-[var(--lc-muted)]"
-                        >
-                          <ShieldCheck
-                            className="h-3.5 w-3.5 text-[var(--lc-safe)]"
-                            aria-hidden="true"
-                          />
-                          Pre-push security check for students &amp; developers
-                        </motion.div>
-
                         <motion.h1
                           initial={{ opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.22, delay: 0.04, ease: "easeOut" }}
+                          transition={{ duration: 0.22, ease: "easeOut" }}
                           className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-[var(--lc-ink)]"
                         >
                           Stop pushing passwords and API keys to GitHub.
