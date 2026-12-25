@@ -9,7 +9,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { FindingCard } from "@/components/FindingCard";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -23,7 +22,6 @@ import type { Finding, ScanStats, SkippedBreakdown } from "@/scanner/types";
 
 interface ResultsViewProps {
   projectName: string;
-  isSample: boolean;
   findings: Finding[];
   stats: ScanStats;
   fixedIds: Set<string>;
@@ -45,7 +43,6 @@ export function formatSkippedSummary(skipped: SkippedBreakdown): string {
 
 export function ResultsView({
   projectName,
-  isSample,
   findings,
   stats,
   fixedIds,
@@ -90,7 +87,6 @@ export function ResultsView({
                   ? "All detected findings marked fixed"
                   : `${remainingCount} potential ${remainingCount === 1 ? "leak" : "leaks"} found`}
               </CardTitle>
-              {isSample && <Badge variant="warning">Sample project (fake keys)</Badge>}
             </div>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#A6BAD0]">

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { scanFileContent } from "../rules";
-import { getSampleProjectFiles } from "../sampleProject";
 
 // Build synthetic test tokens from fragments so static repo scanners
 // do not trigger false alerts on LeakCheck's own test suite.
@@ -201,25 +200,5 @@ describe("scanFileContent — Hardcoded passwords", () => {
     const findings = scanFileContent(".env", content);
     expect(findings).toHaveLength(1);
     expect(findings[0].ruleId).toBe("database-url");
-  });
-});
-
-describe("sample project fixture", () => {
-  it("detects every sample leak and ignores .env.example placeholders", () => {
-    const sampleFiles = getSampleProjectFiles();
-    const allFindings = sampleFiles.flatMap((file) =>
-      file.content ? scanFileContent(file.path, file.content) : [],
-    );
-
-    const ruleIds = new Set(allFindings.map((f) => f.ruleId));
-    expect(ruleIds.has("database-url")).toBe(true);
-    expect(ruleIds.has("github-token")).toBe(true);
-    expect(ruleIds.has("aws-access-key")).toBe(true);
-    expect(ruleIds.has("google-api-key")).toBe(true);
-    expect(ruleIds.has("hardcoded-password")).toBe(true);
-    expect(ruleIds.has("private-key")).toBe(true);
-
-    const exampleFindings = allFindings.filter((f) => f.filePath.endsWith(".env.example"));
-    expect(exampleFindings).toHaveLength(0);
   });
 });

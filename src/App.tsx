@@ -11,8 +11,6 @@ import {
   collectFromDataTransfer,
   collectFromFileList,
 } from "@/scanner/fileCollector";
-import { createEmptySkipped } from "@/scanner/filters";
-import { getSampleProjectFiles } from "@/scanner/sampleProject";
 import type {
   Finding,
   ScanProgress,
@@ -28,14 +26,12 @@ type AppViewState =
   | {
       status: "scanning";
       projectName: string;
-      isSample: boolean;
       progress: ScanProgress;
       recentFiles: string[];
     }
   | {
       status: "results";
       projectName: string;
-      isSample: boolean;
       findings: Finding[];
       stats: ScanStats;
     }
@@ -72,7 +68,6 @@ export function App() {
       projectName: string,
       files: ScannableFile[],
       initialSkipped: SkippedBreakdown,
-      isSample: boolean,
     ) => {
       if (files.length === 0 && initialSkipped.total === 0) {
         setView({
@@ -95,7 +90,6 @@ export function App() {
       setView({
         status: "scanning",
         projectName,
-        isSample,
         progress: {
           currentFile: files[0]?.path ?? "",
           filesScanned: 0,
@@ -146,7 +140,6 @@ export function App() {
           setView({
             status: "results",
             projectName,
-            isSample,
             findings: msg.findings,
             stats: msg.stats,
           });
@@ -191,7 +184,7 @@ export function App() {
     async (dataTransfer: DataTransfer) => {
       try {
         const result = await collectFromDataTransfer(dataTransfer);
-        startWorkerScan(result.projectName, result.files, result.skipped, false);
+        startWorkerScan(result.projectName, result.files, result.skipped);
       } catch {
         setView({
           status: "error",
@@ -207,7 +200,7 @@ export function App() {
     (fileList: FileList) => {
       try {
         const result = collectFromFileList(fileList);
-        startWorkerScan(result.projectName, result.files, result.skipped, false);
+        startWorkerScan(result.projectName, result.files, result.skipped);
       } catch {
         setView({
           status: "error",
@@ -217,16 +210,6 @@ export function App() {
     },
     [startWorkerScan],
   );
-
-  const handleTrySample = useCallback(() => {
-    const sampleFiles = getSampleProjectFiles();
-    startWorkerScan(
-      "sample-portfolio",
-      sampleFiles,
-      createEmptySkipped(),
-      true,
-    );
-  }, [startWorkerScan]);
 
   const handleCancel = useCallback(() => {
     if (workerRef.current) {
@@ -309,7 +292,6 @@ export function App() {
                   <DropZone
                     onDropDataTransfer={handleDropDataTransfer}
                     onSelectFolderFiles={handleSelectFolderFiles}
-                    onTrySample={handleTrySample}
                   />
                 </motion.section>
               )}
@@ -341,7 +323,6 @@ export function App() {
                 >
                   <ResultsView
                     projectName={view.projectName}
-                    isSample={view.isSample}
                     findings={view.findings}
                     stats={view.stats}
                     fixedIds={fixedIds}
@@ -381,26 +362,31 @@ export function App() {
             </AnimatePresence>
           </main>
 
-          {/* Honest minimal footer */}
-          <footer className="mx-auto flex w-full max-w-3xl flex-col gap-1.5 px-4 sm:px-6 pb-6 text-xs text-[#7B95B0] sm:flex-row sm:items-center sm:justify-between">
-            <span>
-              No scanner catches everything—always double-check{" "}
-              <code className="font-mono text-[#A6BAD0]">.env</code> and{" "}
-              <code className="font-mono text-[#A6BAD0]">.gitignore</code> before{" "}
-              <code className="font-mono text-[#A6BAD0]">git push</code>.
-            </span>
-            <span className="shrink-0">
-              Built with <span aria-hidden="true" className="text-[#FF6B6B]">♥</span>
-              <span className="sr-only">love</span> &amp; lots of coffee by{" "}
-              <a
-                href="https://kunj-dev.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-[#EEF4FA] underline decoration-[#2B4463] underline-offset-4 transition-colors duration-150 hover:text-[#3DDC97] hover:decoration-[#3DDC97]"
-              >
-                Kunj Sampat
-              </a>
-            </span>
+          {/* Centered footer */}
+          <footer className="border-t border-[#1D314B]">
+            <div className="mx-auto flex w-full max-w-3xl flex-col items-center justify-center gap-2 px-4 sm:px-6 py-6 text-center text-xs text-[#7B95B0]">
+              <p>
+                No scanner catches everything—always double-check{" "}
+                <code className="font-mono text-[#A6BAD0]">.env</code> and{" "}
+                <code className="font-mono text-[#A6BAD0]">.gitignore</code> before{" "}
+                <code className="font-mono text-[#A6BAD0]">git push</code>.
+              </p>
+              <p className="text-[#A6BAD0]">
+                Built with{" "}
+                <span aria-hidden="true" className="text-[#FF6B6B]">
+                  ♥
+                </span>
+                <span className="sr-only">love</span> &amp; lots of coffee by{" "}
+                <a
+                  href="https://kunj-dev.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#EEF4FA] underline decoration-[#2B4463] underline-offset-4 transition-colors duration-150 hover:text-[#3DDC97] hover:decoration-[#3DDC97]"
+                >
+                  Kunj Sampat
+                </a>
+              </p>
+            </div>
           </footer>
         </div>
       </TooltipProvider>

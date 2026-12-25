@@ -24,6 +24,33 @@ function readFileInTest(file: File): Promise<string> {
   });
 }
 
+function makeTestFile(relativePath: string, content: string): File {
+  const name = relativePath.split("/").pop() ?? "file.txt";
+  const file = new File([content], name, { type: "text/plain" });
+  Object.defineProperty(file, "webkitRelativePath", { value: relativePath });
+  return file;
+}
+
+function makeFileList(files: File[]) {
+  const list: Record<number, File> & {
+    length: number;
+    item: (i: number) => File | null;
+    [Symbol.iterator]: () => Generator<File, void, unknown>;
+  } = {
+    length: files.length,
+    item: (i: number) => files[i] ?? null,
+    *[Symbol.iterator]() {
+      for (const file of files) {
+        yield file;
+      }
+    },
+  };
+  files.forEach((file, idx) => {
+    list[idx] = file;
+  });
+  return list;
+}
+
 class MockScannerWorker {
   onmessage: ((event: MessageEvent<WorkerResponse>) => void) | null = null;
   onerror: ((event: ErrorEvent) => void) | null = null;
@@ -92,7 +119,7 @@ class MockScannerWorker {
     });
   }
 
-  terminate() { }
+  terminate() {}
 }
 
 describe("LeakCheck App UI", () => {
@@ -107,7 +134,7 @@ describe("LeakCheck App UI", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders the tool-first landing screen with logo, privacy line, and drop zone", () => {
+  it("renders the tool-first landing screen with logo, privacy line, footer credit, and drop zone", () => {
     render(<App />);
 
     expect(screen.getByAltText("LeakCheck logo")).toHaveAttribute("src", "/leakcheck-logo.svg");
@@ -120,31 +147,46 @@ describe("LeakCheck App UI", () => {
       screen.getByText(/never uploaded, logged, or stored/i),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Choose folder/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Try with sample project/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Try with sample project/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Kunj Sampat/i })).toHaveAttribute(
+      "href",
+      "https://kunj-dev.vercel.app/",
+    );
     expect(screen.getByText(/No scanner catches everything/i)).toBeInTheDocument();
   });
 
-  it("scans the sample project, masks secrets, expands fix steps, and marks findings fixed", async () => {
+  it("scans a selected folder with leaks, masks secrets, expands fix steps, and marks findings fixed", async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Try with sample project/i }));
+    const fakeAws = ["AKIA", "FAKE000000001234"].join("");
+    const fakeToken = ["ghp_", "FakeSampleTokenForLeakCheckDemo01234"].join("");
+
+    const files = [
+      makeTestFile("leaky-app/.env", `GITHUB_TOKEN=${fakeToken}\n`),
+      makeTestFile("leaky-app/src/aws.ts", `export const key = "${fakeAws}";\n`),
+      makeTestFile("leaky-app/node_modules/pkg/index.js", "// skipped\n"),
+      makeTestFile("leaky-app/public/logo.png", "binary"),
+    ];
+
+    const input = screen.getByLabelText(/Choose a project folder to scan/i);
+    Object.defineProperty(input, "files", { value: makeFileList(files) });
+    fireEvent.change(input);
 
     await waitFor(() => {
-      expect(screen.getByText(/6 potential leaks found/i)).toBeInTheDocument();
+      expect(screen.getByText(/2 potential leaks found/i)).toBeInTheDocument();
     });
 
-    // Verifies skipped reporting (node_modules, dist, preview.png = 3 skipped)
-    expect(screen.getByText(/2 ignored folder\/file, 1 binary/i)).toBeInTheDocument();
+    // Verifies skipped reporting (node_modules + binary = 2 skipped)
+    expect(screen.getByText(/1 ignored folder\/file, 1 binary/i)).toBeInTheDocument();
 
     // Verifies GitHub history warning is visible
     expect(
       screen.getByText(/Already pushed to GitHub\? Replace the key/i),
     ).toBeInTheDocument();
 
-    // Verifies raw fake secrets are NEVER exposed unmasked in the DOM
-    expect(document.body.textContent).not.toContain(["AKIA", "FAKE000000001234"].join(""));
-    expect(document.body.textContent).not.toContain("FakeSamplePass99");
-    expect(document.body.textContent).not.toContain("SummerDemo!FakePass2026");
+    // Verifies raw secrets are NEVER exposed unmasked in the DOM
+    expect(document.body.textContent).not.toContain(fakeAws);
+    expect(document.body.textContent).not.toContain(fakeToken);
 
     // Expand first card to see plain-English fix steps
     const howToFixButtons = screen.getAllByRole("button", { name: /How to fix/i });
@@ -154,7 +196,7 @@ describe("LeakCheck App UI", () => {
     // Mark first finding as fixed and verify count updates
     const markFixedButtons = screen.getAllByRole("button", { name: /Mark as fixed/i });
     fireEvent.click(markFixedButtons[0]);
-    expect(screen.getByText(/5 potential leaks found/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 potential leak found/i)).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Marked fixed \(1\)/i })).toBeInTheDocument();
 
     // Reset back to drop zone
@@ -168,24 +210,8 @@ describe("LeakCheck App UI", () => {
     render(<App />);
 
     const input = screen.getByLabelText(/Choose a project folder to scan/i);
-    const cleanFile = new File(["export const hello = 'world';\n"], "index.ts", {
-      type: "text/plain",
-    });
-    Object.defineProperty(cleanFile, "webkitRelativePath", {
-      value: "my-clean-app/src/index.ts",
-    });
-    // Ensure arrayBuffer works in jsdom if needed; our MockScannerWorker checks typeof item.content === "string"
-    // so let's verify real worker message flow or empty folder error!
-    Object.defineProperty(input, "files", {
-      value: {
-        0: cleanFile,
-        length: 1,
-        item: (i: number) => (i === 0 ? cleanFile : null),
-        [Symbol.iterator]: function* () {
-          yield cleanFile;
-        },
-      },
-    });
+    const cleanFile = makeTestFile("my-clean-app/src/index.ts", "export const hello = 'world';\n");
+    Object.defineProperty(input, "files", { value: makeFileList([cleanFile]) });
 
     fireEvent.change(input);
 
@@ -199,33 +225,14 @@ describe("LeakCheck App UI", () => {
     render(<App />);
 
     const input = screen.getByLabelText(/Choose a project folder to scan/i);
-    const gitignoreFile = new File(["node_modules/\n.env\n"], ".gitignore", {
-      type: "text/plain",
-    });
-    Object.defineProperty(gitignoreFile, "webkitRelativePath", {
-      value: "safe-app/.gitignore",
-    });
-
-    const envFile = new File(
-      [["GITHUB_TOKEN=ghp_", "FakeSampleTokenForLeakCheckDemo01234\n"].join("")],
-      ".env",
-      { type: "text/plain" },
+    const gitignoreFile = makeTestFile("safe-app/.gitignore", "node_modules/\n.env\n");
+    const envFile = makeTestFile(
+      "safe-app/.env",
+      ["GITHUB_TOKEN=ghp_", "FakeSampleTokenForLeakCheckDemo01234\n"].join(""),
     );
-    Object.defineProperty(envFile, "webkitRelativePath", {
-      value: "safe-app/.env",
-    });
 
     Object.defineProperty(input, "files", {
-      value: {
-        0: gitignoreFile,
-        1: envFile,
-        length: 2,
-        item: (i: number) => (i === 0 ? gitignoreFile : i === 1 ? envFile : null),
-        [Symbol.iterator]: function* () {
-          yield gitignoreFile;
-          yield envFile;
-        },
-      },
+      value: makeFileList([gitignoreFile, envFile]),
     });
 
     fireEvent.change(input);

@@ -1,4 +1,4 @@
-import { FolderInput, FolderOpen, FolderSearch, FileCode2 } from "lucide-react";
+import { FolderInput, FolderOpen, FolderSearch } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,14 +8,12 @@ import { cn } from "@/lib/utils";
 interface DropZoneProps {
   onDropDataTransfer: (dataTransfer: DataTransfer) => void;
   onSelectFolderFiles: (files: FileList) => void;
-  onTrySample: () => void;
   isBusy?: boolean;
 }
 
 export function DropZone({
   onDropDataTransfer,
   onSelectFolderFiles,
-  onTrySample,
   isBusy = false,
 }: DropZoneProps) {
   const [isDragOver, setIsDragOver] = useState(false);
@@ -161,7 +159,7 @@ export function DropZone({
             <code className="font-mono text-xs text-[#EEF4FA]">.env</code> files, binaries, and files over 1 MB.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7">
             <Button
               type="button"
               size="lg"
@@ -171,22 +169,7 @@ export function DropZone({
               <FolderOpen className="h-4 w-4" aria-hidden="true" />
               Choose folder
             </Button>
-
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              onClick={onTrySample}
-              disabled={isBusy}
-            >
-              <FileCode2 className="h-4 w-4 text-[#A6BAD0]" aria-hidden="true" />
-              Try with sample project
-            </Button>
           </div>
-
-          <p className="mt-4 text-xs text-[#7B95B0]">
-            Sample project uses clearly fake keys.
-          </p>
         </motion.div>
       </CardContent>
     </Card>
