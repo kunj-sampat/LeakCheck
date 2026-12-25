@@ -382,11 +382,25 @@ export function App() {
           </main>
 
           {/* Honest minimal footer */}
-          <footer className="mx-auto w-full max-w-3xl px-4 sm:px-6 pb-6 text-xs text-[#7B95B0]">
-            No scanner catches everything—always double-check{" "}
-            <code className="font-mono text-[#A6BAD0]">.env</code> and{" "}
-            <code className="font-mono text-[#A6BAD0]">.gitignore</code> before{" "}
-            <code className="font-mono text-[#A6BAD0]">git push</code>.
+          <footer className="mx-auto flex w-full max-w-3xl flex-col gap-1.5 px-4 sm:px-6 pb-6 text-xs text-[#7B95B0] sm:flex-row sm:items-center sm:justify-between">
+            <span>
+              No scanner catches everything—always double-check{" "}
+              <code className="font-mono text-[#A6BAD0]">.env</code> and{" "}
+              <code className="font-mono text-[#A6BAD0]">.gitignore</code> before{" "}
+              <code className="font-mono text-[#A6BAD0]">git push</code>.
+            </span>
+            <span className="shrink-0">
+              Built with <span aria-hidden="true" className="text-[#FF6B6B]">♥</span>
+              <span className="sr-only">love</span> &amp; lots of coffee by{" "}
+              <a
+                href="https://kunj-dev.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#EEF4FA] underline decoration-[#2B4463] underline-offset-4 transition-colors duration-150 hover:text-[#3DDC97] hover:decoration-[#3DDC97]"
+              >
+                Kunj Sampat
+              </a>
+            </span>
           </footer>
         </div>
       </TooltipProvider>
