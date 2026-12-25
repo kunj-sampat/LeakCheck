@@ -156,7 +156,7 @@ export function DropZone({
           <p className="mt-2 max-w-md text-sm sm:text-[15px] text-[#A6BAD0]">
             Automatically skips <code className="font-mono text-xs text-[#EEF4FA]">node_modules</code>,{" "}
             <code className="font-mono text-xs text-[#EEF4FA]">.git</code>, gitignored{" "}
-            <code className="font-mono text-xs text-[#EEF4FA]">.env</code> files, binaries, and files over 1 MB.
+            <code className="font-mono text-xs text-[#EEF4FA]">.env</code> files, and binaries—all other files are scanned regardless of size.
           </p>
 
           <div className="mt-7">

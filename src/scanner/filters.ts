@@ -1,6 +1,6 @@
 import type { SkippedBreakdown } from "./types";
 
-export const MAX_FILE_SIZE_BYTES = 1024 * 1024; // 1 MB
+export const BINARY_PEEK_THRESHOLD_BYTES = 1024 * 1024; // 1 MB header-check threshold before full decode
 
 export const IGNORED_DIRS = new Set([
   "node_modules",
@@ -87,13 +87,12 @@ export const BINARY_EXTENSIONS = new Set([
   "ds_store",
 ]);
 
-export type SkipReason = "ignoredDir" | "tooLarge" | "binary" | null;
+export type SkipReason = "ignoredDir" | "binary" | null;
 
 export function createEmptySkipped(): SkippedBreakdown {
   return {
     ignoredDir: 0,
     gitignoredEnv: 0,
-    tooLarge: 0,
     binary: 0,
     unreadable: 0,
     total: 0,
@@ -164,29 +163,12 @@ export function isBinaryContent(bytes: Uint8Array): boolean {
   return controlCount / sampleLength > 0.15;
 }
 
-export function shouldSkipFileMetadata(
-  relativePath: string,
-  size: number,
-  includeLargeFiles = false,
-): SkipReason {
+export function shouldSkipFileMetadata(relativePath: string): SkipReason {
   if (hasIgnoredDirectory(relativePath)) {
     return "ignoredDir";
   }
   if (isBinaryExtension(relativePath)) {
     return "binary";
   }
-  if (!includeLargeFiles && size > MAX_FILE_SIZE_BYTES) {
-    return "tooLarge";
-  }
   return null;
-}
-
-export function formatFileSize(bytes: number): string {
-  if (bytes >= 1024 * 1024) {
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  }
-  if (bytes >= 1024) {
-    return `${Math.round(bytes / 1024)} KB`;
-  }
-  return `${bytes} B`;
 }

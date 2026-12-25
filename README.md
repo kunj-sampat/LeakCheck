@@ -30,7 +30,7 @@ Every day, students and early-career developers accidentally run `git add . && g
 
 - **100% Local Web Worker Scanning** — Files are read strictly in browser memory inside an isolated Web Worker (`src/workers/scanner.worker.ts`). Nothing is uploaded, logged, or stored in cookies, `localStorage`, or `IndexedDB`.
 - **`.gitignore`-Aware `.env` Handling** — Reads your `.gitignore` files automatically. Safely ignored `.env` files are skipped and reported; un-ignored `.env` files are scanned and flagged before they hit GitHub.
-- **Smart Noise Filtering** — Automatically skips `node_modules`, `.git`, common build folders (`dist`, `build`, `.next`, `.venv`, etc.), binary files (by extension and byte inspection), and files over **1 MB**, reporting an exact skipped-files breakdown.
+- **Smart Noise Filtering** — Automatically skips `node_modules`, `.git`, common build folders (`dist`, `build`, `.next`, `.venv`, etc.), gitignored `.env` files, and binary files (by extension and byte inspection)—every non-binary text file is scanned regardless of file size, with an exact skipped-files breakdown reported.
 - **Six Focused Detection Rules** (with false-positive filtering for placeholders, UI labels, TypeScript types, and `process.env` references):
   - **AWS Access Keys** (`AKIA` / `ASIA` / `ABIA` / `ACCA` IDs and `AWS_SECRET_ACCESS_KEY` assignments)
   - **GitHub Tokens** (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`)
@@ -81,7 +81,7 @@ Every day, students and early-career developers accidentally run `git add . && g
 │   │   └── PrivacyPolicyDialog.tsx
 │   ├── scanner/
 │   │   ├── fileCollector.ts      # DataTransfer & webkitdirectory traversal
-│   │   ├── filters.ts            # Ignored dirs, binary & >1 MB file filters
+│   │   ├── filters.ts            # Ignored dirs & binary file filters
 │   │   ├── gitignore.ts          # .gitignore parsing & .env matching
 │   │   ├── rules.ts              # Detection rules & false-positive filters
 │   │   ├── mask.ts               # Secret & line-preview masking

@@ -50,11 +50,6 @@ export function App() {
   const [view, setView] = useState<AppViewState>({ status: "idle" });
   const [fixedIds, setFixedIds] = useState<Set<string>>(() => new Set());
   const workerRef = useRef<Worker | null>(null);
-  const lastScanRef = useRef<{
-    projectName: string;
-    files: ScannableFile[];
-    initialSkipped: SkippedBreakdown;
-  } | null>(null);
 
   const terminateWorker = useCallback(() => {
     if (workerRef.current) {
@@ -74,7 +69,6 @@ export function App() {
       projectName: string,
       files: ScannableFile[],
       initialSkipped: SkippedBreakdown,
-      includeLargeFiles = false,
     ) => {
       if (files.length === 0 && initialSkipped.total === 0) {
         setView({
@@ -85,7 +79,6 @@ export function App() {
         return;
       }
 
-      lastScanRef.current = { projectName, files, initialSkipped };
       terminateWorker();
       setFixedIds(new Set());
 
@@ -181,7 +174,6 @@ export function App() {
           content: item.content,
         })),
         initialSkipped,
-        includeLargeFiles,
       };
 
       worker.postMessage(request);
@@ -225,27 +217,14 @@ export function App() {
       workerRef.current.postMessage({ type: "cancel" } satisfies WorkerRequest);
     }
     terminateWorker();
-    lastScanRef.current = null;
     setView({ status: "idle" });
   }, [terminateWorker]);
 
   const handleReset = useCallback(() => {
     terminateWorker();
-    lastScanRef.current = null;
     setFixedIds(new Set());
     setView({ status: "idle" });
   }, [terminateWorker]);
-
-  const handleRescanWithLargeFiles = useCallback(() => {
-    const previous = lastScanRef.current;
-    if (!previous) return;
-    startWorkerScan(
-      previous.projectName,
-      previous.files,
-      previous.initialSkipped,
-      true,
-    );
-  }, [startWorkerScan]);
 
   const handleToggleFixed = useCallback((id: string) => {
     setFixedIds((prev) => {
@@ -349,7 +328,6 @@ export function App() {
                     stats={view.stats}
                     fixedIds={fixedIds}
                     onToggleFixed={handleToggleFixed}
-                    onRescanWithLargeFiles={handleRescanWithLargeFiles}
                     onReset={handleReset}
                   />
                 </motion.div>
@@ -366,7 +344,6 @@ export function App() {
                   <CleanState
                     projectName={view.projectName}
                     stats={view.stats}
-                    onRescanWithLargeFiles={handleRescanWithLargeFiles}
                     onReset={handleReset}
                   />
                 </motion.div>

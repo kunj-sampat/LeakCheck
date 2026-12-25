@@ -10,7 +10,7 @@ import {
   type GitignoreRuleSet,
 } from "@/scanner/gitignore";
 import { scanFileContent } from "@/scanner/rules";
-import type { Finding, LargeFileInfo, WorkerRequest, WorkerResponse } from "@/scanner/types";
+import type { Finding, WorkerRequest, WorkerResponse } from "@/scanner/types";
 
 function readFileInTest(file: File): Promise<string> {
   if (typeof file.text === "function") {
@@ -60,21 +60,13 @@ class MockScannerWorker {
 
     queueMicrotask(async () => {
       const skipped = { ...createEmptySkipped(), ...data.initialSkipped };
-      const skippedLargeFiles: LargeFileInfo[] = [];
       const findings: Finding[] = [];
       let filesScanned = 0;
 
       const candidates = data.files.filter((item) => {
-        const reason = shouldSkipFileMetadata(
-          item.path,
-          item.size,
-          Boolean(data.includeLargeFiles),
-        );
+        const reason = shouldSkipFileMetadata(item.path);
         if (reason) {
           incrementSkipped(skipped, reason);
-          if (reason === "tooLarge") {
-            skippedLargeFiles.push({ path: item.path, size: item.size });
-          }
           return false;
         }
         return true;
@@ -120,7 +112,6 @@ class MockScannerWorker {
             filesScanned,
             totalCandidates: data.files.length + data.initialSkipped.total,
             skipped,
-            skippedLargeFiles,
             durationMs: 4,
           },
         },
@@ -259,29 +250,23 @@ describe("LeakCheck App UI", () => {
     expect(screen.getByText(/1 gitignored \.env/i)).toBeInTheDocument();
   });
 
-  it("lets the user rescan files over 1 MB when any were skipped", async () => {
+  it("scans files over 1 MB automatically on the first pass", async () => {
     render(<App />);
 
-    const padding = "x\n".repeat(550_000);
+    const padding = `${"// " + "x".repeat(5000)}\n`.repeat(220);
     const fakeAws = ["AKIA", "FAKE000000001234"].join("");
     const largeDump = makeTestFile(
       "db-project/dump.sql",
       `${padding}const key = "${fakeAws}";\n`,
     );
-    const normalFile = makeTestFile("db-project/index.ts", "export const ok = true;\n");
+
+    expect(largeDump.size).toBeGreaterThan(1024 * 1024);
 
     const input = screen.getByLabelText(/Choose a project folder to scan/i);
     Object.defineProperty(input, "files", {
-      value: makeFileList([normalFile, largeDump]),
+      value: makeFileList([largeDump]),
     });
     fireEvent.change(input);
-
-    await waitFor(() => {
-      expect(screen.getByText(/1 file over 1 MB skipped/i)).toBeInTheDocument();
-    });
-    expect(screen.getByText(/db-project\/dump\.sql/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /Scan files over 1 MB too/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/1 potential leak found/i)).toBeInTheDocument();
