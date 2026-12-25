@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@import "@fontsource/lora/500.css";
+@import "@fontsource/lora/600.css";
+@import "@fontsource/lora/700.css";
+@import "@fontsource/source-sans-3/400.css";
+@import "@fontsource/source-sans-3/500.css";
+@import "@fontsource/source-sans-3/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@theme {
+  --font-display: "Lora", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-background: #0E1A2B;
+  --color-surface: #16263C;
+  --color-surface-elevated: #1B2E48;
+  --color-border-hairline: #233955;
+
+  --color-foreground: #EEF4FA;
+  --color-muted-foreground: #A6BAD0;
+  --color-subtle-foreground: #7B95B0;
+
+  --color-safe: #3DDC97;
+  --color-leak: #FF6B6B;
+  --color-warning: #FFC857;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --background: #0E1A2B;
+    --surface: #16263C;
+    --foreground: #EEF4FA;
+    --safe: #3DDC97;
+    --leak: #FF6B6B;
+    --warning: #FFC857;
+  }
+
+  html {
+    background-color: #0E1A2B;
+    color: #EEF4FA;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #0E1A2B;
+    color: #EEF4FA;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, kbd, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid #3DDC97;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

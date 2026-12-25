@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="LeakCheck logo">
+  <rect width="64" height="64" rx="16" fill="#16263C" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#284163" stroke-width="1.5" />
+  <path
+    d="M32 11L49 18.2V31.4C49 41.9 41.8 50.6 32 53.5C22.2 50.6 15 41.9 15 31.4V18.2L32 11Z"
+    fill="#0E1A2B"
+    stroke="#3DDC97"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+  <circle cx="32" cy="28.5" r="5" stroke="#EEF4FA" stroke-width="2.5" />
+  <path
+    d="M32 33.5V41.5M32 38.5H36.5"
+    stroke="#3DDC97"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
