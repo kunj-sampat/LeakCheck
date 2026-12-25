@@ -8,6 +8,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { FindingCard } from "@/components/FindingCard";
+import { LargeFilesBanner } from "@/components/LargeFilesBanner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +27,7 @@ interface ResultsViewProps {
   stats: ScanStats;
   fixedIds: Set<string>;
   onToggleFixed: (id: string) => void;
+  onRescanWithLargeFiles: () => void;
   onReset: () => void;
 }
 
@@ -47,6 +49,7 @@ export function ResultsView({
   stats,
   fixedIds,
   onToggleFixed,
+  onRescanWithLargeFiles,
   onReset,
 }: ResultsViewProps) {
   const [filter, setFilter] = useState<FilterMode>("all");
@@ -175,6 +178,12 @@ export function ResultsView({
           provider (AWS, GitHub, Google, or your database) even after removing it from your code.
         </AlertDescription>
       </Alert>
+
+      {/* Large files notice if any > 1 MB files were skipped */}
+      <LargeFilesBanner
+        skippedLargeFiles={stats.skippedLargeFiles}
+        onRescanWithLargeFiles={onRescanWithLargeFiles}
+      />
 
       {/* Findings List */}
       <AnimatePresence mode="popLayout">

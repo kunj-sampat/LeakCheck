@@ -1,4 +1,5 @@
 import {
+  MAX_FILE_SIZE_BYTES,
   createEmptySkipped,
   incrementSkipped,
   isBinaryContent,
@@ -12,7 +13,12 @@ import {
   type GitignoreRuleSet,
 } from "../scanner/gitignore";
 import { scanFileContent } from "../scanner/rules";
-import type { Finding, WorkerRequest, WorkerResponse } from "../scanner/types";
+import type {
+  Finding,
+  LargeFileInfo,
+  WorkerRequest,
+  WorkerResponse,
+} from "../scanner/types";
 
 interface WorkerScope {
   postMessage: (message: WorkerResponse) => void;
@@ -42,13 +48,18 @@ workerScope.addEventListener("message", (event: MessageEvent<WorkerRequest>) => 
 async function runScan(payload: Extract<WorkerRequest, { type: "start" }>): Promise<void> {
   const startTime = performance.now();
   const skipped = { ...createEmptySkipped(), ...payload.initialSkipped };
+  const skippedLargeFiles: LargeFileInfo[] = [];
   const findings: Finding[] = [];
+  const includeLargeFiles = Boolean(payload.includeLargeFiles);
 
   const toScan: typeof payload.files = [];
   for (const item of payload.files) {
-    const reason = shouldSkipFileMetadata(item.path, item.size);
+    const reason = shouldSkipFileMetadata(item.path, item.size, includeLargeFiles);
     if (reason) {
       incrementSkipped(skipped, reason);
+      if (reason === "tooLarge") {
+        skippedLargeFiles.push({ path: item.path, size: item.size });
+      }
     } else {
       toScan.push(item);
     }
@@ -111,6 +122,13 @@ async function runScan(payload: Extract<WorkerRequest, { type: "start" }>): Prom
         text = item.content;
       } else if (item.file) {
         try {
+          if (item.size > MAX_FILE_SIZE_BYTES) {
+            const headBuffer = await item.file.slice(0, 8192).arrayBuffer();
+            if (isBinaryContent(new Uint8Array(headBuffer))) {
+              incrementSkipped(skipped, "binary");
+              continue;
+            }
+          }
           const buffer = await item.file.arrayBuffer();
           const bytes = new Uint8Array(buffer);
           if (isBinaryContent(bytes)) {
@@ -165,6 +183,7 @@ async function runScan(payload: Extract<WorkerRequest, { type: "start" }>): Prom
         filesScanned,
         totalCandidates: payload.files.length + payload.initialSkipped.total,
         skipped,
+        skippedLargeFiles,
         durationMs: Math.max(1, Math.round(performance.now() - startTime)),
       },
     });

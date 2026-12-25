@@ -34,10 +34,11 @@ describe("scanner filters", () => {
     expect(isBinaryContent(binaryBytes)).toBe(true);
   });
 
-  it("skips files larger than 1 MB", () => {
+  it("skips files larger than 1 MB unless includeLargeFiles is enabled", () => {
     expect(shouldSkipFileMetadata("src/large.json", MAX_FILE_SIZE_BYTES + 1)).toBe("tooLarge");
+    expect(shouldSkipFileMetadata("src/large.json", MAX_FILE_SIZE_BYTES + 1, true)).toBeNull();
     expect(shouldSkipFileMetadata("src/exact.json", MAX_FILE_SIZE_BYTES)).toBeNull();
-    expect(shouldSkipFileMetadata("node_modules/pkg/index.js", 200)).toBe("ignoredDir");
-    expect(shouldSkipFileMetadata("assets/banner.jpg", 200)).toBe("binary");
+    expect(shouldSkipFileMetadata("node_modules/pkg/index.js", MAX_FILE_SIZE_BYTES + 1, true)).toBe("ignoredDir");
+    expect(shouldSkipFileMetadata("assets/banner.jpg", MAX_FILE_SIZE_BYTES + 1, true)).toBe("binary");
   });
 });

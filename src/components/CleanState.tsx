@@ -1,4 +1,5 @@
 import { Info, RotateCcw, ShieldCheck } from "lucide-react";
+import { LargeFilesBanner } from "@/components/LargeFilesBanner";
 import { formatSkippedSummary } from "@/components/ResultsView";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -8,10 +9,16 @@ import type { ScanStats } from "@/scanner/types";
 interface CleanStateProps {
   projectName: string;
   stats: ScanStats;
+  onRescanWithLargeFiles: () => void;
   onReset: () => void;
 }
 
-export function CleanState({ projectName, stats, onReset }: CleanStateProps) {
+export function CleanState({
+  projectName,
+  stats,
+  onRescanWithLargeFiles,
+  onReset,
+}: CleanStateProps) {
   return (
     <Card className="border-[#3DDC97]/40">
       <CardHeader className="flex-row flex-wrap items-start justify-between gap-4 border-b border-[#223752]">
@@ -52,7 +59,12 @@ export function CleanState({ projectName, stats, onReset }: CleanStateProps) {
         </Button>
       </CardHeader>
 
-      <CardContent className="pt-5">
+      <CardContent className="pt-5 space-y-4">
+        <LargeFilesBanner
+          skippedLargeFiles={stats.skippedLargeFiles}
+          onRescanWithLargeFiles={onRescanWithLargeFiles}
+        />
+
         <Alert variant="default" className="bg-[#0E1A2B]/75">
           <Info className="h-4 w-4 text-[#FFC857]" aria-hidden="true" />
           <AlertTitle>No scanner catches everything</AlertTitle>

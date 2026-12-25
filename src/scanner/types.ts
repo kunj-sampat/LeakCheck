@@ -30,10 +30,16 @@ export interface SkippedBreakdown {
   total: number;
 }
 
+export interface LargeFileInfo {
+  path: string;
+  size: number;
+}
+
 export interface ScanStats {
   filesScanned: number;
   totalCandidates: number;
   skipped: SkippedBreakdown;
+  skippedLargeFiles: LargeFileInfo[];
   durationMs: number;
 }
 
@@ -61,6 +67,7 @@ export type WorkerRequest =
         content?: string;
       }>;
       initialSkipped: SkippedBreakdown;
+      includeLargeFiles?: boolean;
     }
   | {
       type: "cancel";

@@ -21,7 +21,7 @@ const DATABASE_URL_REGEX =
   /\b((?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?):\/\/[^\s"'`<>()[\]{}]+)/gi;
 
 const QUOTED_PASSWORD_REGEX =
-  /(?:^|[\s,{])["']?([A-Za-z0-9_.-]*(?:password|passwd|pwd|db_pass|admin_pass|root_pass|secret_key|app_secret|jwt_secret)[A-Za-z0-9_.-]*)["']?\s*(?::=|=|:)\s*(["'`])([^\n]*?)\2/gi;
+  /(?:^|[\s,{])["']?([A-Za-z0-9_.-]*(?:password|passwd|pwd|db_pass|admin_pass|root_pass|secret_key|app_secret|jwt_secret)[A-Za-z0-9_.-]*)["']?\s*(?::=|=|:)\s*(["'`])([^\n]{0,256}?)\2/gi;
 
 const UNQUOTED_PASSWORD_REGEX =
   /^(?:export\s+)?([A-Z0-9_]*(?:PASSWORD|PASSWD|PWD|DB_PASS|SECRET_KEY|JWT_SECRET|APP_SECRET)[A-Z0-9_]*)\s*=\s*([^\s#"'`][^\n#]*)$/;
